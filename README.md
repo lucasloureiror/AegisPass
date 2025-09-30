@@ -22,7 +22,7 @@ You can check AegisPass official documentation [here](https://aegis.loureiro.tec
 
 ## Features
 
-- Tailored for Software Engineers, DevOps Engineers, and SREs
+- Tailored for Software Engineers, DevOps Engineers, and SREs.
 - Generates true random passwords with randomness mixing
 - Uses random.org and cryptographically secure random numbers to generate passwords
 - Supports various platforms and operating systems
