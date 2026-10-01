@@ -16,6 +16,8 @@ limitations under the License.
 package randomclient
 
 import (
+	"bytes"
+	"errors"
 	"fmt"
 	"io"
 	"net"
@@ -26,9 +28,10 @@ import (
 
 	"github.com/lucasloureiror/AegisPass/internal/cli"
 	"github.com/lucasloureiror/AegisPass/internal/output"
+	"github.com/lucasloureiror/AegisPass/internal/secure"
 )
 
-func Start(input *cli.Input) ([]string, int, error) {
+func Start(input *cli.Input) ([]int, int, error) {
 	var err error
 	var credits int
 
@@ -52,7 +55,7 @@ type HTTPClient interface {
 	Do(req *http.Request) (*http.Response, error)
 }
 
-func fetchAPI(client HTTPClient, pwd *cli.Input) ([]string, error) {
+func fetchAPI(client HTTPClient, pwd *cli.Input) ([]int, error) {
 
 	size := pwd.Size
 
@@ -86,10 +89,45 @@ func fetchAPI(client HTTPClient, pwd *cli.Input) ([]string, error) {
 	defer response.Body.Close()
 
 	responseBytes, _ := io.ReadAll(response.Body)
+	defer secure.Wipe(responseBytes)
 
-	responseArr := strings.Split(string(responseBytes), "\n")
+	numbers, err := parseIntegers(responseBytes)
 
-	return responseArr, nil
+	if err != nil {
+		output.PrintError(err.Error())
+		return nil, err
+	}
+
+	return numbers, nil
+}
+
+// parseIntegers reads random.org's plain format (one integer per line) straight from bytes,
+// so the numbers never end up in immutable strings that can't be wiped.
+func parseIntegers(body []byte) ([]int, error) {
+	numbers := make([]int, 0, bytes.Count(body, []byte{'\n'})+1)
+	number, inNumber := 0, false
+
+	for _, b := range body {
+		switch {
+		case b >= '0' && b <= '9':
+			number = number*10 + int(b-'0')
+			inNumber = true
+		case b == '\n' || b == '\r':
+			if inNumber {
+				numbers = append(numbers, number)
+				number, inNumber = 0, false
+			}
+		default:
+			secure.Wipe(numbers)
+			return nil, errors.New("unexpected response from random.org api server")
+		}
+	}
+
+	if inNumber {
+		numbers = append(numbers, number)
+	}
+
+	return numbers, nil
 }
 
 func fetchAPICredits() (int, error) {

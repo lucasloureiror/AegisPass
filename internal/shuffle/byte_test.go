@@ -37,3 +37,21 @@ func TestShuffleByte(t *testing.T) {
 	}
 
 }
+
+// A biased shuffle can make some orderings impossible (e.g. never leaving the last element in place),
+// so every permutation of a small set must show up.
+func TestShuffleByteReachesEveryPermutation(t *testing.T) {
+	seen := map[string]int{}
+
+	for i := 0; i < 6000; i++ {
+		set := []byte("abc")
+		Byte(&set)
+		seen[string(set)]++
+	}
+
+	for _, perm := range []string{"abc", "acb", "bac", "bca", "cab", "cba"} {
+		if seen[perm] == 0 {
+			t.Errorf("permutation %q never appeared, shuffle is biased: %v", perm, seen)
+		}
+	}
+}

@@ -1,5 +1,5 @@
 /*
-Copyright 2024 lucasloureiror
+Copyright 2026 lucasloureiror
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -13,22 +13,16 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-package shuffle
+package secure
 
-import (
-	"testing"
-)
+import "runtime"
 
-func TestShuffleString(t *testing.T) {
-
-	original := "TestString1235)!@#"
-
-	shuffled := original
-
-	String(&shuffled)
-
-	if original == shuffled {
-		t.Error("Original string was: ", original, "Shuffled string was: ", shuffled, "Strings are equal, they shouldn't be.")
+// Wipe overwrites every element of s with its zero value so secrets don't linger in memory.
+// runtime.KeepAlive keeps the compiler from dropping the writes as dead stores.
+func Wipe[T any](s []T) {
+	var zero T
+	for i := range s {
+		s[i] = zero
 	}
-
+	runtime.KeepAlive(s)
 }

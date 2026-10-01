@@ -38,7 +38,7 @@ func TestGenerateRandomPassWithCorrectSize(t *testing.T) {
 	charsets.Create(&generator.data)
 	password, _, _ := generator.mode.generate(&generator.data)
 
-	got := utf8.RuneCountInString(password)
+	got := utf8.RuneCount(password)
 
 	if got != pwd.Size {
 		t.Errorf("GeneratePass received %d, but returned pass with size %d", 7, got)

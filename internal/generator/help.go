@@ -21,9 +21,9 @@ import (
 
 type help struct{}
 
-func (h help) generate(pwd *cli.Input) (string, int, error) {
+func (h help) generate(pwd *cli.Input) ([]byte, int, error) {
 	helpMessage := `
-AegisPass v2.0.0
+AegisPass v2.1.0
 Usage: aegis [options] [password_length]
 
 Arguments:
@@ -45,5 +45,5 @@ Example:
   aegis --online --credits 10
   aegis --help
 `
-	return helpMessage, -1, nil
+	return []byte(helpMessage), -1, nil
 }

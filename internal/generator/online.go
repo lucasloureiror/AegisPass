@@ -16,19 +16,19 @@ limitations under the License.
 package generator
 
 import (
-	"strconv"
 	"sync"
 
 	"github.com/lucasloureiror/AegisPass/internal/cli"
 	"github.com/lucasloureiror/AegisPass/internal/randomclient"
+	"github.com/lucasloureiror/AegisPass/internal/secure"
 	"github.com/lucasloureiror/AegisPass/internal/shuffle"
 )
 
 type online struct{}
 
-func (online) generate(input *cli.Input) (string, int, error) {
+func (online) generate(input *cli.Input) ([]byte, int, error) {
 
-	var randomIndex []string
+	var randomIndex []int
 	var wg sync.WaitGroup
 	var credits int
 
@@ -44,17 +44,15 @@ func (online) generate(input *cli.Input) (string, int, error) {
 		shuffle.Byte(&input.CharSet)
 	}()
 
-	var index int
-	var generated string
-	pwdLen := input.Size - len(generated)
-
 	wg.Wait()
 
-	for i := 0; i < pwdLen; i++ {
-		index, _ = strconv.Atoi(randomIndex[i])
-		generated = generated + string(input.CharSet[index])
+	generated := make([]byte, input.Size)
+
+	for i := range generated {
+		generated[i] = input.CharSet[randomIndex[i]]
 	}
-	shuffle.String(&generated)
+	secure.Wipe(randomIndex)
+	shuffle.Byte(&generated)
 
 	return generated, credits, nil
 

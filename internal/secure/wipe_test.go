@@ -1,5 +1,5 @@
 /*
-Copyright 2024 lucasloureiror
+Copyright 2026 lucasloureiror
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -13,18 +13,26 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
 limitations under the License.
 */
-package shuffle
+package secure
 
-func String(pwd *string) {
+import "testing"
 
-	pwdBytes := []byte(*pwd)
-	strSize := len(pwdBytes) - 1
-
-	for i := strSize; i > 0; i-- {
-		j := randomInt(strSize)
-		pwdBytes[i], pwdBytes[j] = pwdBytes[j], pwdBytes[i]
+func TestWipeBytes(t *testing.T) {
+	secret := []byte("hunter2")
+	Wipe(secret)
+	for i, b := range secret {
+		if b != 0 {
+			t.Errorf("byte %d was not wiped: %q", i, b)
+		}
 	}
+}
 
-	*pwd = string(pwdBytes)
-
+func TestWipeInts(t *testing.T) {
+	indexes := []int{4, 8, 15, 16, 23, 42}
+	Wipe(indexes)
+	for i, n := range indexes {
+		if n != 0 {
+			t.Errorf("int %d was not wiped: %d", i, n)
+		}
+	}
 }

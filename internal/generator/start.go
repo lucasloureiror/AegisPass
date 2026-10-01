@@ -18,6 +18,7 @@ package generator
 import (
 	"github.com/lucasloureiror/AegisPass/internal/charsets"
 	"github.com/lucasloureiror/AegisPass/internal/cli"
+	"github.com/lucasloureiror/AegisPass/internal/secure"
 )
 
 func Start(input cli.Input, mode PasswordGeneratorStrategy) {
@@ -27,9 +28,17 @@ func Start(input cli.Input, mode PasswordGeneratorStrategy) {
 		data: input,
 	}
 
-	generator.generated = make([]string, input.NumberOfPasswords)
+	generator.generated = make([][]byte, input.NumberOfPasswords)
 
 	charsets.Create(&generator.data)
+
+	// The shuffled charset is wiped too: in online mode it maps random.org's numbers back to the password.
+	defer func() {
+		for _, password := range generator.generated {
+			secure.Wipe(password)
+		}
+		secure.Wipe(generator.data.CharSet)
+	}()
 
 	for i := 0; i < input.NumberOfPasswords; i++ {
 		generator.generated[i], generator.credits, _ = generator.mode.generate(&generator.data)

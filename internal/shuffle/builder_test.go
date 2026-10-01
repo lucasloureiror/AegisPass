@@ -15,14 +15,20 @@ limitations under the License.
 */
 package shuffle
 
-import "testing"
+import (
+	"bytes"
+	"testing"
+)
 
-func TestBuildString(t *testing.T) {
+func TestBuild(t *testing.T) {
 	arr := []byte("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ1234567890!@#$%^&*()")
 	length := 16
-	result := BuildString(arr, length)
-	notExpected := "abcdefghijklmnop"
-	if result == notExpected {
+	result := Build(arr, length)
+	if len(result) != length {
+		t.Errorf("expected length %d, got %d", length, len(result))
+	}
+	notExpected := []byte("abcdefghijklmnop")
+	if bytes.Equal(result, notExpected) {
 		t.Error("result showed the byte array in order into the string: ", result)
 	}
 }

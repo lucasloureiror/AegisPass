@@ -19,8 +19,9 @@ func Byte(set *[]byte) {
 
 	arrSize := len(*set) - 1
 
+	// Fisher–Yates: j must be drawn from [0, i] so every permutation is equally likely.
 	for i := arrSize; i > 0; i-- {
-		j := randomInt(arrSize)
+		j := randomInt(i + 1)
 		(*set)[i], (*set)[j] = (*set)[j], (*set)[i]
 	}
 

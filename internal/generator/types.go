@@ -17,18 +17,19 @@ package generator
 
 import (
 	"fmt"
+	"os"
 
 	"github.com/lucasloureiror/AegisPass/internal/cli"
 )
 
 type PasswordGeneratorStrategy interface {
-	generate(*cli.Input) (string, int, error) //Passing the model for a password ande slice of strings with api generated numbers.
+	generate(*cli.Input) ([]byte, int, error) //Passing the model for a password ande slice of strings with api generated numbers.
 }
 
 type passwordGenerator struct {
 	mode      PasswordGeneratorStrategy
 	data      cli.Input
-	generated []string
+	generated [][]byte
 	credits   int
 }
 
@@ -36,7 +37,9 @@ func (pwd *passwordGenerator) print() {
 	if pwd.data.Flags.PrintCredits {
 		fmt.Println("API credits remaining:", fmt.Sprint(pwd.credits))
 	}
+	// Write the bytes directly instead of going through fmt, which would copy them into its own buffer.
 	for _, password := range pwd.generated {
-		fmt.Println(password)
+		os.Stdout.Write(password)
+		os.Stdout.Write([]byte{'\n'})
 	}
 }

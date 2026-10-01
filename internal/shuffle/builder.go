@@ -15,13 +15,14 @@ limitations under the License.
 */
 package shuffle
 
-// This function builds a string with CSPRNG using the original charset and the length of the password
-func BuildString(arr []byte, length int) string {
+// This function builds a password with CSPRNG using the original charset and the length of the password.
+// It returns a []byte instead of a string so the caller can wipe it after use.
+func Build(arr []byte, length int) []byte {
 	result := make([]byte, length)
 	for i := 0; i < length; i++ {
 		j := randomInt(len(arr))
 		result[i] = arr[j]
 	}
 
-	return string(result)
+	return result
 }

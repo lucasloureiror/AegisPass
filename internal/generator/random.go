@@ -22,9 +22,9 @@ import (
 
 type random struct{}
 
-func (random) generate(input *cli.Input) (string, int, error) {
+func (random) generate(input *cli.Input) ([]byte, int, error) {
 	shuffle.Byte(&input.CharSet)
-	password := shuffle.BuildString(input.CharSet, input.Size)
-	shuffle.String(&password)
+	password := shuffle.Build(input.CharSet, input.Size)
+	shuffle.Byte(&password)
 	return password, -1, nil
 }

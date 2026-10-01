@@ -50,3 +50,29 @@ func TestFetchAPI(t *testing.T) {
 	}
 
 }
+
+func TestParseIntegers(t *testing.T) {
+	got, err := parseIntegers([]byte("12\n0\r\n81\n"))
+
+	if err != nil {
+		t.Fatalf("Expected error to be nil, but received error %s", err)
+	}
+
+	want := []int{12, 0, 81}
+	if len(got) != len(want) {
+		t.Fatalf("expected %v, got %v", want, got)
+	}
+	for i := range want {
+		if got[i] != want[i] {
+			t.Errorf("expected %v, got %v", want, got)
+		}
+	}
+}
+
+func TestParseIntegersRejectsErrorResponse(t *testing.T) {
+	_, err := parseIntegers([]byte("Error: You have used your quota of random bits for today."))
+
+	if err == nil {
+		t.Error("expected an error for a non-numeric response")
+	}
+}

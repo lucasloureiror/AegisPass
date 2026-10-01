@@ -17,13 +17,14 @@ package generator
 
 import (
 	"github.com/lucasloureiror/AegisPass/internal/cli"
+	"github.com/lucasloureiror/AegisPass/internal/secure"
 	"github.com/lucasloureiror/AegisPass/internal/shuffle"
 	"sync"
 )
 
 type standard struct{}
 
-func (standard) generate(input *cli.Input) (string, int, error) {
+func (standard) generate(input *cli.Input) ([]byte, int, error) {
 
 	var wg sync.WaitGroup
 	var credits int
@@ -31,6 +32,12 @@ func (standard) generate(input *cli.Input) (string, int, error) {
 	upper := []byte("ABCDEFGHIJKLMNOPQRSTUVWXYZ")
 	special := []byte("!@#$%&*-_")
 	nums := []byte("0123456789")
+	// The first character of each set ends up in the password, so wipe them once we're done.
+	defer func() {
+		secure.Wipe(upper)
+		secure.Wipe(special)
+		secure.Wipe(nums)
+	}()
 
 	go func() {
 		defer wg.Done()
@@ -53,12 +60,12 @@ func (standard) generate(input *cli.Input) (string, int, error) {
 
 	wg.Wait()
 
-	requirements := string(upper[0]) + string(special[0]) + string(nums[0])
+	generated := shuffle.Build(input.CharSet, input.Size)
 
-	generated := shuffle.BuildString(input.CharSet, input.Size-3)
-
-	generated = generated + requirements
-	shuffle.String(&generated)
+	generated[input.Size-3] = upper[0]
+	generated[input.Size-2] = special[0]
+	generated[input.Size-1] = nums[0]
+	shuffle.Byte(&generated)
 
 	return generated, credits, nil
 }
