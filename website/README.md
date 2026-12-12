@@ -1,4 +1,4 @@
-# AegisPass documentation preview
+# AegisPass documentation
 
 This static site uses Cloudflare Nimbus Docs and Astro. The Go build and the
 downloadable MkDocs manual do not use Node. Edit the five Markdown pages in
@@ -19,8 +19,11 @@ Use `npm run dev` for layout work. Run `npm run sync` after editing the source
 Markdown during development. Pagefind indexes the HTML at build time. The
 built site includes per-page Markdown, `/llms.txt` and `/llms-full.txt`.
 
-The existing Pages project runs MkDocs at the repository root. The hook in
-`pages_preview.py` sends Nimbus output to the configured publish directory
-only for `docs-nimbus-preview` on Pages. The preview uses `CF_PAGES_URL` for
-absolute links and requests no indexing. A production migration would need
-a dedicated build configuration, canonical URL and indexing policy.
+Cloudflare Pages runs `mkdocs build` at the repository root. On Pages,
+[the build hook](pages_build.py) writes the Nimbus site to `site/` and
+isolates MkDocs output. The `main` branch uses https://aegis.loureiro.tech
+for canonical links, Markdown and sitemaps. Other branches use their
+deployment URL and request no indexing.
+
+Local MkDocs builds and `mkdocs.offline.yml` bypass the Pages hook. To build
+the standalone manual, follow the [manual instructions](../README.md#documentation).

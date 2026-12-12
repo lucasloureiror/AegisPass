@@ -5,7 +5,7 @@
 Bring a reviewed copy of the source tree and a trusted, supported Go toolchain
 for the target OS and architecture. Verify the source and tools using your
 usual trusted channel before transferring them. The CLI has no third-party Go
-modules. Python and MkDocs are only used to render the documentation site.
+modules. Node.js, Python and MkDocs are only used to build documentation.
 
 From the repository root on macOS or Linux:
 

@@ -2,9 +2,10 @@ import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import nimbus, { defineConfig as defineNimbusConfig } from "@cloudflare/nimbus-docs";
 import { tableScroll } from "@cloudflare/nimbus-docs/markdown";
+import { site } from "./src/site";
 
 const docs = defineNimbusConfig({
-  site: process.env.CF_PAGES_URL || "https://docs-nimbus-preview.aegispass.pages.dev",
+  site,
   title: "AegisPass",
   description: "Generate passwords offline with the Go standard library.",
   locale: "en",

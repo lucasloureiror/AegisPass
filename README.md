@@ -64,9 +64,9 @@ Read the [security model](docs/why.md), [FAQ](docs/faq.md) and
 [documentation site](https://aegis.loureiro.tech). The Markdown files describe
 the code in this revision. Older releases may behave differently.
 
-With the documentation tools from [requirements.txt](requirements.txt)
-installed, run `mkdocs build --strict` for the hosted site. For a manual that
-opens directly from disk, run:
+The [hosted site](website/README.md) uses Nimbus Docs and Astro. For a manual
+that opens directly from disk, install the tools in
+[requirements.txt](requirements.txt) and run the following command.
 
 ```sh
 mkdocs build --strict -f mkdocs.offline.yml -d dist/manual
