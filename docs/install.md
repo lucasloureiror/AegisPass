@@ -1,4 +1,4 @@
-# Installation
+# How to install AegisPass
 
 ## Build on a disconnected machine
 

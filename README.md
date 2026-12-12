@@ -1,5 +1,15 @@
 # AegisPass
 
+[![Go Reference](https://pkg.go.dev/badge/github.com/lucasloureiror/AegisPass/v3/cmd/aegis.svg)](https://pkg.go.dev/github.com/lucasloureiror/AegisPass/v3/cmd/aegis)
+![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/lucasloureiror/AegisPass?style=flat-square)
+[![Go Report Card](https://goreportcard.com/badge/github.com/lucasloureiror/AegisPass)](https://goreportcard.com/report/github.com/lucasloureiror/AegisPass)
+![GitHub release (latest by date)](https://img.shields.io/github/v/release/lucasloureiror/AegisPass)
+![GitHub](https://img.shields.io/github/license/lucasloureiror/AegisPass)
+
+<p align="center">
+  <img src="docs/static/normal.gif" />
+</p>
+
 AegisPass generates passwords locally on Linux, macOS and Windows. It uses
 Go's `crypto/rand` and the operating system's secure random source. The CLI
 has no network mode, telemetry, third-party Go modules or service credentials.

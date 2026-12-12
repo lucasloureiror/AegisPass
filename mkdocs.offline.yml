@@ -2,3 +2,9 @@
 INHERIT: mkdocs.yml
 use_directory_urls: false
 plugins: []
+repo_url: null
+theme:
+  name: material
+  font: false
+hooks:
+  - offline_docs.py

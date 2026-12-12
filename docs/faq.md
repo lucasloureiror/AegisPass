@@ -1,4 +1,4 @@
-# Frequently asked questions
+# Frequently Asked Questions
 
 ## Does the CLI ever contact a service?
 

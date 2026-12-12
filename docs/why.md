@@ -1,4 +1,4 @@
-# Security model
+# Why use AegisPass?
 
 ## What you need to trust
 

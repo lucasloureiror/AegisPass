@@ -1,4 +1,4 @@
-# CLI usage
+# How to use Aegis?
 
 ```text
 aegis [options] [length] [options]
