@@ -28,12 +28,36 @@ func TestInvalidArguments(t *testing.T) {
 	for _, args := range [][]string{
 		{"--online"}, {"--credits"}, {"--standard", "--online"}, {"--numeric", "--standard"},
 		{"--bulk", "0"}, {"--bulk", "11"}, {"--bulk", "bad"}, {"--bulk"},
-		{""}, {"abc"}, {"3"}, {"129"}, {"-5"}, {"24", "10"}, {"12", "--numeric"},
+		{""}, {"abc"}, {"3"}, {"129"}, {"-5"}, {"24", "10"},
+		{"30", "--entropy", "10"}, {"30", "--bulk"}, {"30", "--bulk", "0"},
+		{"30", "--unknown"}, {"30", "--online"}, {"--numeric", "30", "--standard"},
+		{"--", "30", "--entropy"}, {"30", "--", "--entropy"},
 		{"99999999999999999999999999"},
 	} {
 		var out, diag bytes.Buffer
 		if code := Run(args, &out, &diag); code != 2 || out.Len() != 0 || diag.Len() == 0 {
 			t.Errorf("invalid input %q gave code %d, stdout %d bytes, stderr %d bytes", args, code, out.Len(), diag.Len())
+		}
+	}
+}
+
+func TestOptionOrder(t *testing.T) {
+	for _, tc := range []struct {
+		before, after []string
+	}{
+		{[]string{"--entropy", "30"}, []string{"30", "--entropy"}},
+		{[]string{"--numeric", "12"}, []string{"12", "--numeric"}},
+		{[]string{"--bulk", "2", "--standard", "--entropy", "30"}, []string{"--standard", "30", "--bulk", "2", "--entropy"}},
+		{[]string{"--bulk=3", "--numeric", "24"}, []string{"24", "--numeric", "--bulk=3"}},
+		{[]string{"--entropy", "30"}, []string{"--entropy", "--", "30"}},
+	} {
+		want, err := parse(tc.before, io.Discard)
+		if err != nil {
+			t.Fatal(err)
+		}
+		got, err := parse(tc.after, io.Discard)
+		if err != nil || got != want {
+			t.Errorf("parse(%q) = %+v, %v, want %+v", tc.after, got, err, want)
 		}
 	}
 }
@@ -45,6 +69,8 @@ func TestOutput(t *testing.T) {
 		diagnostic    string
 	}{
 		{nil, 1, 24, ""},
+		{[]string{"30", "--entropy"}, 1, 30, "190.73 bits per password"},
+		{[]string{"--bulk", "2", "30", "--entropy"}, 2, 30, "190.73 bits per password"},
 		{[]string{"--entropy"}, 1, 24, "152.58 bits per password"},
 		{[]string{"--bulk", "10", "--standard", "128"}, 10, 128, ""},
 		{[]string{"--numeric", "--entropy", "6"}, 1, 6, "19.93 bits per password"},
@@ -73,9 +99,9 @@ func TestOutput(t *testing.T) {
 }
 
 func TestHelp(t *testing.T) {
-	for _, flag := range []string{"--help", "-h"} {
+	for _, args := range [][]string{{"--help"}, {"-h"}, {"30", "--help"}} {
 		var out, diag bytes.Buffer
-		if Run([]string{flag}, &out, &diag) != 0 || diag.Len() != 0 || !strings.Contains(out.String(), "AegisPass v3.0.0") || !strings.Contains(out.String(), "Usage:") ||
+		if Run(args, &out, &diag) != 0 || diag.Len() != 0 || !strings.Contains(out.String(), "AegisPass v3.0.1") || !strings.Contains(out.String(), "Usage:") ||
 			strings.Contains(out.String(), "online") || strings.Contains(out.String(), "credits") {
 			t.Fatal("incorrect help output")
 		}

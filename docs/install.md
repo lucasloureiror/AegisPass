@@ -55,8 +55,7 @@ machine. Use version 3.0.0 or later for offline-only generation.
 
 - [Release archives](https://github.com/lucasloureiror/AegisPass/releases)
 - Homebrew on macOS and Linux: `brew install lucasloureiror/tools/aegis`
-- Go: `go install github.com/lucasloureiror/AegisPass/v3/cmd/aegis@v3.0.0`
+- Go: `go install github.com/lucasloureiror/AegisPass/v3/cmd/aegis@v3.0.1`
 
-Run `aegis --help` to check the installed version. Version 3.0.0 shows a default
-length of 24 and supports `--entropy`. Older releases can have different
-defaults and options.
+Run `aegis --help` to check the installed version. Version 3.0.1 accepts
+options on either side of the password length, as in `aegis 30 --entropy`.

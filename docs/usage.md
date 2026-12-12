@@ -1,11 +1,16 @@
 # CLI usage
 
 ```text
-aegis [options] [length]
+aegis [options] [length] [options]
 ```
 
-Put all options before the length. Omitting the length selects 24 characters.
-An explicit length must be an integer from 4 through 128.
+Starting with v3.0.1, options can go before or after the length, or on both
+sides. For example, `aegis 30 --entropy` and `aegis --entropy 30` both
+generate a 30-character password and report 190.73 bits on stderr.
+
+Specify the length once (4–128) or omit it for 24 characters. Keep the count
+with `--bulk`, as in `--bulk 2` or `--bulk=2`. The `--` separator ends option
+parsing.
 
 | Option | Effect |
 | --- | --- |
@@ -23,8 +28,8 @@ generator draws from the full [82-character alphabet](why.md).
 ```sh
 aegis
 aegis --standard 32
-aegis --bulk 5 --entropy 24
-aegis --numeric 8
+aegis --bulk 5 24 --entropy
+aegis 8 --numeric
 ```
 
 A password with fewer than 64 theoretical bits triggers a warning on stderr.

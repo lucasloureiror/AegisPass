@@ -35,32 +35,24 @@ type options struct {
 }
 
 func parse(args []string, stdout io.Writer) (options, error) {
-	opts := options{length: generator.DefaultLength}
+	var opts options
 	flags := flag.NewFlagSet("aegis", flag.ContinueOnError)
 	flags.SetOutput(io.Discard)
 	numeric := flags.Bool("numeric", false, "Use digits only")
 	standard := flags.Bool("standard", false, "Require an uppercase letter, a digit and a symbol")
 	flags.BoolVar(&opts.entropy, "entropy", false, "Report theoretical bits per password on stderr")
 	flags.IntVar(&opts.count, "bulk", 1, fmt.Sprintf("Generate 1 to %d passwords", maxBulk))
-	if err := flags.Parse(args); err != nil {
+	length, err := parseLength(flags, args)
+	if err != nil {
 		if errors.Is(err, flag.ErrHelp) {
 			flags.SetOutput(stdout)
-			fmt.Fprintf(stdout, "AegisPass v3.0.0 — offline password generator\nUsage: aegis [options] [length]\nLength: %d to %d (default %d)\n\n", generator.MinLength, generator.MaxLength, generator.DefaultLength)
+			fmt.Fprintf(stdout, "AegisPass v3.0.1 — offline password generator\nUsage: aegis [options] [length] [options]\nLength: %d to %d (default %d)\n\n", generator.MinLength, generator.MaxLength, generator.DefaultLength)
 			flags.PrintDefaults()
 			fmt.Fprintln(stdout, "  --help, -h\n    \tShow this help")
 		}
 		return opts, err
 	}
-	if flags.NArg() > 1 {
-		return opts, errors.New("expected one length after all options")
-	}
-	if flags.NArg() == 1 {
-		n, err := strconv.Atoi(flags.Arg(0))
-		if err != nil || n < generator.MinLength || n > generator.MaxLength {
-			return opts, fmt.Errorf("length must be an integer between %d and %d", generator.MinLength, generator.MaxLength)
-		}
-		opts.length = n
-	}
+	opts.length = length
 	if opts.count < 1 || opts.count > maxBulk {
 		return opts, fmt.Errorf("--bulk must be between 1 and %d", maxBulk)
 	}
@@ -73,4 +65,34 @@ func parse(args []string, stdout io.Writer) (options, error) {
 		opts.mode = generator.Standard
 	}
 	return opts, nil
+}
+
+// FlagSet stops at the first positional argument. Parse the remaining options
+// with the same set so values such as the count in --bulk 2 stay with their flag.
+func parseLength(flags *flag.FlagSet, args []string) (int, error) {
+	if err := flags.Parse(args); err != nil {
+		return 0, err
+	}
+	if flags.NArg() == 0 {
+		return generator.DefaultLength, nil
+	}
+	length, err := strconv.Atoi(flags.Arg(0))
+	if err != nil || length < generator.MinLength || length > generator.MaxLength {
+		return 0, fmt.Errorf("length must be an integer between %d and %d", generator.MinLength, generator.MaxLength)
+	}
+	if flags.NArg() == 1 {
+		return length, nil
+	}
+	// Parse consumes an explicit "--" separator. Never resume parsing after it.
+	pos := len(args) - flags.NArg()
+	if pos > 0 && args[pos-1] == "--" {
+		return 0, errors.New("expected only one length after --")
+	}
+	if err := flags.Parse(flags.Args()[1:]); err != nil {
+		return 0, err
+	}
+	if flags.NArg() != 0 {
+		return 0, errors.New("expected at most one password length")
+	}
+	return length, nil
 }

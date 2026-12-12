@@ -9,7 +9,7 @@ has no network mode, telemetry, third-party Go modules or service credentials.
 Install the v3 release with Go on a connected machine:
 
 ```sh
-go install github.com/lucasloureiror/AegisPass/v3/cmd/aegis@v3.0.0
+go install github.com/lucasloureiror/AegisPass/v3/cmd/aegis@v3.0.1
 ```
 
 For an isolated machine, follow the [offline build steps](#build-and-test-offline).
@@ -19,13 +19,14 @@ aegis                       # 24 characters, about 152.58 bits
 aegis --standard 32         # include an uppercase letter, a digit and a symbol
 aegis --bulk 3 24           # one password per line
 aegis --numeric 8           # digits only, for a constrained PIN field
-aegis --entropy 24          # report theoretical entropy on stderr
+aegis 30 --entropy          # report theoretical entropy on stderr
 aegis --help
 ```
 
-Put options before the length (4–128). During generation, stdout contains only
-passwords. Treat the output as sensitive and check the exit status before using
-it. A terminal, a log collector or a receiving program can retain a copy.
+Options can go before or after the length (4–128). During generation, stdout
+contains only passwords. Treat the output as sensitive and check the exit
+status before using it. A terminal, a log collector or a receiving program
+can retain a copy.
 
 ## Build and test offline
 
