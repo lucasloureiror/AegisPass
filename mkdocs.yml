@@ -35,3 +35,7 @@ nav:
   - Installation: install.md
   - Usage: usage.md
   - FAQ: faq.md
+
+# Keep the existing Pages build command while reviewing the Nimbus branch.
+hooks:
+  - website/pages_preview.py
