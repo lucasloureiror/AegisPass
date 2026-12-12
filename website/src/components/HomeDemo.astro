@@ -59,7 +59,7 @@ Theoretical entropy: 190.73 bits per password</code></pre>
   .toolbar span:nth-child(3) { background: #66d4a2; }
   .toolbar code { position: absolute; left: 50%; transform: translateX(-50%); font-size: 12px; color: #ced0df; }
   .screen { position: relative; overflow: hidden; }
-  img { position: relative; width: min(500px, 100%); mask-image: linear-gradient(90deg, black 90%, transparent); }
+  img { position: relative; width: min(500px, 75%); mask-image: linear-gradient(90deg, black 82%, transparent); }
   .seal {
     position: absolute;
     inset: 0 0 0 auto;
@@ -73,12 +73,12 @@ Theoretical entropy: 190.73 bits per password</code></pre>
   }
   .still { display: none; }
   @media (prefers-reduced-motion: reduce) {
-    img { display: none; }
+    img, .seal { display: none; }
     .still { display: block; padding: 2rem 1rem; color: white; white-space: pre-wrap; font-size: 0.875rem; }
   }
-  @container (width < 650px) {
+  @container (width < 540px) {
     .seal { display: none; }
-    img { margin-inline: auto; mask-image: none; }
+    img { width: min(500px, 100%); margin-inline: auto; mask-image: none; }
   }
   .action, .badge {
     display: inline-flex;

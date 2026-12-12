@@ -803,3 +803,8 @@ nav[aria-label="Documentation"] a {
   min-height: 2.375rem;
   font-size: 0.875rem;
 }
+
+/* The overview has no right-hand table of contents. */
+@media (min-width: 64rem) {
+  #main-content:has(.terminal) { --nb-content-max: 52rem; }
+}
