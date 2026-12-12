@@ -16,16 +16,61 @@ limitations under the License.
 package cli
 
 import (
+	"errors"
 	"flag"
+	"fmt"
+	"io"
+	"strconv"
+
+	"github.com/lucasloureiror/AegisPass/v3/internal/generator"
 )
 
-func ParseFlags(input *Input) {
-	flag.BoolVar(&input.Flags.NeedHelp, "help", false, "Help the user to use the CLI tool")
-	flag.BoolVar(&input.Flags.UseOnlyNums, "numeric", false, "Password with numbers only")
-	flag.BoolVar(&input.Flags.Online, "online", false, "Generate random password using random.org API")
-	flag.BoolVar(&input.Flags.PrintCredits, "credits", false, "Print random.org API credits to the user")
-	flag.BoolVar(&input.Flags.UseStandard, "standard", false, "Generate password with one upper case, one number and one special character at least.")
-	flag.IntVar(&input.NumberOfPasswords, "bulk", 1, "Size of the password")
+const maxBulk = 10
 
-	flag.Parse()
+type options struct {
+	length  int
+	count   int
+	mode    generator.Mode
+	entropy bool
+}
+
+func parse(args []string, stdout io.Writer) (options, error) {
+	opts := options{length: generator.DefaultLength}
+	flags := flag.NewFlagSet("aegis", flag.ContinueOnError)
+	flags.SetOutput(io.Discard)
+	numeric := flags.Bool("numeric", false, "Use digits only")
+	standard := flags.Bool("standard", false, "Require an uppercase letter, a digit and a symbol")
+	flags.BoolVar(&opts.entropy, "entropy", false, "Report theoretical bits per password on stderr")
+	flags.IntVar(&opts.count, "bulk", 1, fmt.Sprintf("Generate 1 to %d passwords", maxBulk))
+	if err := flags.Parse(args); err != nil {
+		if errors.Is(err, flag.ErrHelp) {
+			flags.SetOutput(stdout)
+			fmt.Fprintf(stdout, "AegisPass v3.0.0 — offline password generator\nUsage: aegis [options] [length]\nLength: %d to %d (default %d)\n\n", generator.MinLength, generator.MaxLength, generator.DefaultLength)
+			flags.PrintDefaults()
+			fmt.Fprintln(stdout, "  --help, -h\n    \tShow this help")
+		}
+		return opts, err
+	}
+	if flags.NArg() > 1 {
+		return opts, errors.New("expected one length after all options")
+	}
+	if flags.NArg() == 1 {
+		n, err := strconv.Atoi(flags.Arg(0))
+		if err != nil || n < generator.MinLength || n > generator.MaxLength {
+			return opts, fmt.Errorf("length must be an integer between %d and %d", generator.MinLength, generator.MaxLength)
+		}
+		opts.length = n
+	}
+	if opts.count < 1 || opts.count > maxBulk {
+		return opts, fmt.Errorf("--bulk must be between 1 and %d", maxBulk)
+	}
+	switch {
+	case *numeric && *standard:
+		return opts, errors.New("--numeric and --standard cannot be used together")
+	case *numeric:
+		opts.mode = generator.Numeric
+	case *standard:
+		opts.mode = generator.Standard
+	}
+	return opts, nil
 }

@@ -26,13 +26,3 @@ func TestWipeBytes(t *testing.T) {
 		}
 	}
 }
-
-func TestWipeInts(t *testing.T) {
-	indexes := []int{4, 8, 15, 16, 23, 42}
-	Wipe(indexes)
-	for i, n := range indexes {
-		if n != 0 {
-			t.Errorf("int %d was not wiped: %d", i, n)
-		}
-	}
-}

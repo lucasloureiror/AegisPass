@@ -1,11 +1,10 @@
 site_name: AegisPass
-repo_url: https://github.com/lucasloureiror/AegisPass
-repo_name: AegisPass
+site_description: Generate passwords locally with the Go standard library.
 
-theme: 
+theme:
   name: material
+  font: false
   palette:
-     
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
       primary: black
@@ -22,11 +21,7 @@ theme:
         icon: material/lightbulb-outline
         name: dark mode
 
-     
-
   language: en
-  icon:
-    repo: fontawesome/brands/github
   features:
     - navigation.tabs
     - navigation.tabs.sticky
@@ -34,7 +29,7 @@ theme:
 
 nav:
   - Home: index.md
-  - Why use Aegis: why.md
+  - Security model: why.md
   - Installation: install.md
   - Usage: usage.md
   - FAQ: faq.md

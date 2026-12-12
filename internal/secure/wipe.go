@@ -17,12 +17,11 @@ package secure
 
 import "runtime"
 
-// Wipe overwrites every element of s with its zero value so secrets don't linger in memory.
-// runtime.KeepAlive keeps the compiler from dropping the writes as dead stores.
-func Wipe[T any](s []T) {
-	var zero T
+// Wipe clears a caller-owned buffer. Copies made by the runtime or output
+// destination may still exist after this returns.
+func Wipe(s []byte) {
 	for i := range s {
-		s[i] = zero
+		s[i] = 0
 	}
 	runtime.KeepAlive(s)
 }

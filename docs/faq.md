@@ -1,12 +1,43 @@
-# Frequently Asked Questions
+# Frequently asked questions
 
-1. ###**Why passwords generated with AegisPass sometimes does not seem random?**
-Well, true randomness is a hard thing to achieve and to measure. We are used to algorithms that tailor the output to our needs and to seeing patterns in the output. **Sometimes you may see a pattern in the output of AegisPass, but that does not mean that the output is not random**. AegisPass uses cryptographically secure random numbers along with the possibility of using random.org to generate random passwords, providing enhanced security for your applications and services to generate Randomness Mixing and achieve a high level of entropy.
+## Does the CLI ever contact a service?
 
+No. The executable uses the operating system's secure random source for all
+modes. It has no HTTP client, remote provider or quota check. You can also
+[build and test from local files](install.md) with the toolchain installed.
 
-2. ###**Does AegisPass use random.org by default?**
-No. By default AegisPass only uses cryptographically secure random numbers from your OS and works offline. random.org is only used when you pass the `--online` flag. I'm trying to find a more reliable way to implement randomness mixing in AegisPass, but for now random.org seems like the best option. Even if someone has the numbers generated from random.org they can't predict your password, because they are used to pick characters from a set that was already shuffled locally with crypto/rand.
+## Do I need to add a seed or type random characters?
 
+No. The operating system supplies the randomness through Go's `crypto/rand`.
+The CLI accepts no seed and has no fallback to timestamps or user input.
 
-3. ###**Does AegisPass keep my passwords in memory?**
-AegisPass never saves passwords to disk, and it overwrites them in memory with zeros right after printing them. The shuffled character sets and the numbers fetched from random.org are wiped too, since they could be used to rebuild the password. Go can still leave copies you can't reach (for example when the runtime grows a goroutine stack), so think of this as reducing exposure, not removing it. Once the password is printed, your terminal scrollback, anything you pipe it into, or your clipboard manager may still keep it.
+## Why did I get repeated characters?
+
+Independent draws allow repeats. Removing every pattern that looks familiar
+would exclude valid passwords. The [security model](why.md) explains which
+strings are eligible in each mode.
+
+## Is a standard password stronger?
+
+At the same length, the standard mode has a slightly smaller search space
+because it enforces composition rules. Use the default for unrestricted
+fields and `--standard` when the service requires those categories.
+
+## Can I use an eight-digit PIN as a password?
+
+Eight digits allow only 100 million combinations, including leading zeros.
+Prefer the default 24-character password for unrestricted fields. Keep
+numeric output as text so consumers preserve leading zeros.
+
+## Does AegisPass store my passwords?
+
+The CLI does not create password files, send telemetry or copy passwords to
+a clipboard. It clears its working buffer after each write. Your shell,
+terminal scrollback, screen recorder, CI logs, swap or receiving application
+may retain a copy. Use a trusted destination and keep secrets out of logs.
+
+## Why did my old command fail?
+
+The network options were removed, numeric and standard modes are mutually
+exclusive, and invalid lengths now stop the command. See the
+[migration guide](usage.md#migrating-from-v21).

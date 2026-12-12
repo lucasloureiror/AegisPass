@@ -2,12 +2,14 @@ version: 1
 
 before:
   hooks:
-    # You may remove this if you don't use go modules.
-    - go mod tidy
+    - make check-offline
 
 builds:
   - env:
       - CGO_ENABLED=0
+      - GOPROXY=off
+      - GOTOOLCHAIN=local
+      - GOWORK=off
     dir: cmd/aegis
     goos:
       - linux

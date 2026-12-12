@@ -16,26 +16,11 @@ limitations under the License.
 package main
 
 import (
-	"github.com/lucasloureiror/AegisPass/internal/cli"
-	"github.com/lucasloureiror/AegisPass/internal/generator"
-	"github.com/lucasloureiror/AegisPass/internal/output"
-	"github.com/lucasloureiror/AegisPass/internal/validation"
+	"os"
+
+	"github.com/lucasloureiror/AegisPass/v3/internal/cli"
 )
 
 func main() {
-	var input cli.Input
-
-	cli.ParseFlags(&input)
-
-	err := validation.Start(&input)
-
-	if err != nil {
-		output.PrintError(err.Error())
-		return
-	}
-
-	mode := generator.ReturnGeneratorMode(&input)
-
-	generator.Start(input, mode)
-
+	os.Exit(cli.Run(os.Args[1:], os.Stdout, os.Stderr))
 }

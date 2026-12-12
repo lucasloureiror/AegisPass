@@ -1,76 +1,64 @@
-# How to use Aegis?
+# CLI usage
 
-After installation you can run the following command to get help and updated instructions:
-
-```bash
-aegis --help
+```text
+aegis [options] [length]
 ```
 
-```
-Usage: aegis [options] [password_length]
+Put all options before the length. Omitting the length selects 24 characters.
+An explicit length must be an integer from 4 through 128.
 
-Arguments:
-  password_length  The length of the password to be generated (default: 15)
+| Option | Effect |
+| --- | --- |
+| `--bulk N` | Generate 1 to 10 passwords, one per line. The default is 1. |
+| `--numeric` | Draw from digits 0 through 9 only. Leading zeros are possible. |
+| `--standard` | Require at least one uppercase letter, one digit and one of the 20 symbols. Lowercase is optional. |
+| `--entropy` | Write the theoretical entropy in bits per password to stderr. |
+| `--help`, `-h` | Print help and exit without generating a password. |
 
-Options:
-  --bulk           Specify the number of passwords to be generated (default: 1)
-  --numeric        Generate a numeric password
-  --standard       Generate password with one upper case, one number and one special character at least.
-  --online         Generate random or numeric passwords with random.org web service
-  --credits        Print random.org web service credits to the user after generating a password
-  --help           Print the help message to the user
-```
+Choose at most one of `--numeric` and `--standard`. Without either option, the
+generator draws from the full [82-character alphabet](why.md).
 
-> Flags should come before the length of the password. The length must be between 4 and 35 characters.
+## Examples
 
-## Modes
-
-1.**Rapid Fire:** Run Aegis without a length to get a random mode password with the default length of 15 characters. Aegis prints a warning to remind you that the length wasn't detected.
-
-
-```bash
-$ aegis
-Warning: Password length not detected, generating password with default length(15), use flag --help for more details
-E#lBVszMJ7q[4Tn
-```
-2.**Random:** Is the default mode that generates a random password with the length the user provides, which means that every possible character will be considered to generate the password and it's mathematically possible that some group of character won't appear in the password like special characters. The password is built only with cryptographically secure random numbers from your OS, so it works offline.
-
-
-```bash
-$ aegis 10
-a5uEiG9HNK
+```sh
+aegis
+aegis --standard 32
+aegis --bulk 5 --entropy 24
+aegis --numeric 8
 ```
 
-3.**Bulk**: Generate a N number of passwords with the length the user provides. The default number of passwords is 1 and the maximum is 10. It can be combined with any other mode.
+A password with fewer than 64 theoretical bits triggers a warning on stderr.
+This threshold is an advisory choice for the CLI. It does not guarantee that
+any particular length is safe for a given application. Short numeric codes
+have a small search space. Use them only where a PIN is required.
 
-```bash
-$ aegis --bulk 2 10
--%>(2IT!A(
-Uec9Z)@zJf
-```
+## Using the output in scripts
 
-4.**Standard**: Generate password with one upper case, one number and one special character at least. Useful for online services that require a password with these characteristics. Standard mode always runs offline, even if `--online` is also passed.
+During generation, stdout contains exactly one newline-terminated password
+per successful write. Errors, warnings and entropy reports go to stderr.
+Keep the streams separate. Do not log stdout or enable shell tracing around
+password handling.
 
-```bash
-$ aegis --standard 15
-lc8lErAp!0LzIa6
-```
+| Exit code | Meaning |
+| ---: | --- |
+| 0 | Generation completed or help was displayed. |
+| 1 | The CLI caught a generation or output error. |
+| 2 | The CLI rejected the arguments. No password was written. |
 
-5.**Numeric**: Generate a password with only numbers. It can be combined with `--online`.
-```bash
-$ aegis --numeric 13
-3899182977605
-```
+Check for **zero** before accepting any output. Other failures such as a
+broken pipe or fatal runtime error may terminate the process differently.
+With `--bulk`, each password is written immediately. A later error can leave
+complete earlier lines or a partial final line. Discard the entire result if
+the command fails.
 
-6.**Online**: Generate a password using numbers from [random.org](https://www.random.org/) to pick characters from a set that was already shuffled with your OS entropy pool (see [How AegisPass works](why.md#how-aegispass-works)). It needs network access and uses your daily random.org quota.
-```bash
-$ aegis --online 20
-O8@f50*larH!LlDb6BbB
-```
+## Migrating from v2.1
 
-Add `--credits` to print how many random.org credits you have left. Aegis also warns you when you have 200 credits or fewer.
-```bash
-$ aegis --online --credits 10
-API credits remaining: 998420
-q7}Xk=2m!R
-```
+- Remove `--online` and `--credits`. Both flags now fail. All modes run locally.
+- Set an explicit length if you need the old 15-character default. The
+  maximum length increased from 35 to 128.
+- Check the receiving site's symbol policy. All 20 symbols now count toward
+  the `--standard` requirement.
+- Fix malformed lengths, extra arguments or conflicting options. An invalid
+  length no longer silently selects the default.
+- Read diagnostics from stderr. Scripts that parsed warnings or quota lines
+  from stdout should now read only passwords there.

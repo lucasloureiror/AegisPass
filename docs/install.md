@@ -1,56 +1,62 @@
-# How to install AegisPass
+# Installation
 
+## Build on a disconnected machine
 
-## Homebrew
+Bring a reviewed copy of the source tree and a trusted, supported Go toolchain
+for the target OS and architecture. Verify the source and tools using your
+usual trusted channel before transferring them. The CLI has no third-party Go
+modules. Python and MkDocs are only used to render the documentation site.
 
-[Homebrew](https://brew.sh) is one of the quickest ways to install AegisPass on macOS and Linux and you can stay up to date with the latest version.
+From the repository root on macOS or Linux:
 
-```bash
-brew install lucasloureiror/tools/aegis
-```
-
-## Go builtin install command
-
-If you have Go installed, you can use the following command to install AegisPass:
-
-```bash
-go install github.com/lucasloureiror/AegisPass/cmd/aegis@latest
-```
-
-> If you don't have $GOPATH/bin in your PATH for your shell, don't forget to add it so you can use AegisPass globally.
-
-This command will show you the path to your GOPATH so you can add it to your PATH in your shell:
-
-```bash
-go env GOPATH
-```
-
-## Download the binary from the releases page
-
-You can also download the binary from the [releases page](https://www.github.com/lucasloureiror/AegisPass/releases) and add it to your PATH.
-
-## Building the Project
-
-If you want to build AegisPass yourself you can use the makefile with the following steps:
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/lucasloureiror/AegisPass.git
-```
-
-2. Change to the project directory:
-
-```bash
-cd AegisPass
-```
-
-3. Run the appropriate Makefile:
-
-For Linux, Windows and macOS:
-
-```bash
+```sh
+make test
 make build
+./build/bin/aegis.exe --help
 ```
 
-This will compile the AegisPass project and create an executable binary in the `build/bin` folder called aegis.exe. Add to your path to use it globally.
+The Makefile uses the installed toolchain, disables the Go module proxy and
+ignores surrounding Go workspaces. It checks imports before running tests and
+building. The output name is `aegis.exe` on every platform when using Make.
+
+### Build with Go alone
+
+On macOS or Linux:
+
+```sh
+export GOPROXY=off GOTOOLCHAIN=local GOWORK=off CGO_ENABLED=0
+go test ./...
+go vet ./...
+go build -trimpath -o ./aegis ./cmd/aegis
+./aegis --help
+```
+
+On Windows with PowerShell:
+
+```powershell
+$env:GOPROXY = "off"
+$env:GOTOOLCHAIN = "local"
+$env:GOWORK = "off"
+$env:CGO_ENABLED = "0"
+go test ./...
+go vet ./...
+go build -trimpath -o aegis.exe ./cmd/aegis
+.\aegis.exe --help
+```
+
+Move the executable to a directory on your PATH if you want to invoke it as
+`aegis` from other directories. Keep the `docs` folder for offline reference.
+
+## Download on a connected machine
+
+The following channels require network access during installation. Check
+the version and provenance of the artifact before transferring it to another
+machine. Use version 3.0.0 or later for offline-only generation.
+
+- [Release archives](https://github.com/lucasloureiror/AegisPass/releases)
+- Homebrew on macOS and Linux: `brew install lucasloureiror/tools/aegis`
+- Go: `go install github.com/lucasloureiror/AegisPass/v3/cmd/aegis@v3.0.0`
+
+Run `aegis --help` to check the installed version. Version 3.0.0 shows a default
+length of 24 and supports `--entropy`. Older releases can have different
+defaults and options.

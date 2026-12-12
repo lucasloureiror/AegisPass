@@ -1,0 +1,4 @@
+# Keep links usable from file:// without a web server or a search worker.
+INHERIT: mkdocs.yml
+use_directory_urls: false
+plugins: []

@@ -1,14 +1,34 @@
-# Home
-[![Go Reference](https://pkg.go.dev/badge/github.com/lucasloureiror/AegisPass/cmd/aegis.svg)](https://pkg.go.dev/github.com/lucasloureiror/AegisPass/cmd/aegis)
-![GitHub go.mod Go version](https://img.shields.io/github/go-mod/go-version/lucasloureiror/AegisPass?style=flat-square)
-[![Go Report Card](https://goreportcard.com/badge/github.com/lucasloureiror/AegisPass)](https://goreportcard.com/report/github.com/lucasloureiror/AegisPass)
-![GitHub release (latest by date)](https://img.shields.io/github/v/release/lucasloureiror/AegisPass)
-![GitHub](https://img.shields.io/github/license/lucasloureiror/AegisPass)
+# Generate passwords offline
 
-![AegisGif](static/normal.gif)
+AegisPass is a command-line password generator for Linux, macOS and Windows.
+Once the executable is on your machine, you can disconnect the network and
+use every feature. AegisPass uses only the Go standard library.
 
-AegisPass is a CLI tool designed for Software Engineers, DevOps Engineers, SRE and SysAdmins in general to simplify the process of generating high quality random passwords across various platforms and operating systems. AegisPass uses cryptographically secure random numbers along with the possibility of using random.org to generate random passwords, providing enhanced security for your applications and services through Randomness Mixing.
+## Generate your first password
 
-AegisPass is written in Go and is available for Linux, Windows, and macOS and it does not use anything out of the standard library and random.org, in the principle of no-trust.
+```sh
+aegis
+```
 
-AegisPass version v2.0 and upwards is licensed under the [Apache License v2](https://www.apache.org/licenses/LICENSE-2.0).
+The default is 24 random characters drawn from 82 letters, digits and symbols.
+That gives about **152.58 bits** of theoretical entropy. The password appears
+on your terminal, where it may remain in scrollback.
+
+| If you need… | Run |
+| --- | --- |
+| At least one uppercase letter, digit and symbol | `aegis --standard` |
+| A 32-character password | `aegis 32` |
+| Five separate passwords | `aegis --bulk 5` |
+| Digits only | `aegis --numeric 24` |
+| An entropy estimate alongside the password | `aegis --entropy` |
+
+## Choose a starting point
+
+- [Build from source without network access](install.md)
+- [Use AegisPass in scripts or update an older command](usage.md)
+- [Understand the generator and its trust assumptions](why.md)
+- [Check the FAQ](faq.md)
+
+AegisPass is available under the Apache License 2.0. The
+[source repository](https://github.com/lucasloureiror/AegisPass) includes
+this manual in the `docs` directory.

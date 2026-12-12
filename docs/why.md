@@ -1,59 +1,90 @@
-# Why use AegisPass?
+# Security model
 
-The truth is that SysAdmins, DevOps Engineers, SREs and Software Engineers in general are always looking for ways to improve security and make their lives easier. Sometimes we have to generate passwords using services that we can't guarantee are secure, and that's where AegisPass comes in.
+## What you need to trust
 
-AegisPass is a CLI tool designed for Software Engineers and DevOps Engineers/Site Reliability Engineers (SRE) to simplify the process of generating high-quality random passwords across various platforms and operating systems. AegisPass uses cryptographically secure random numbers along with random.org API to generate random passwords, providing enhanced security for your applications and services with to generate Randomness Mixing.
+AegisPass relies on the operating system's cryptographic random source, Go's
+standard library, the executable you run and the device that receives the
+password. Generation makes no network requests. There is no remote entropy
+provider, service account, quota, telemetry or update check in the CLI.
 
-So, now you can generate passwords with confidence and security, without leaving the terminal.
+This removes a third party's ability to influence the distribution of
+characters or observe when and how many passwords you generate. It also lets
+you generate passwords during an outage or on a physically isolated machine.
 
-## The Importance of True Random Passwords
+A compromised OS, malicious binary or keylogger can still expose the result.
+If the local random source is predictable, the generator has no independent
+source to repair it. An air gap alone cannot establish that a machine is trustworthy.
 
-High quality random passwords provide a higher level of security compared to those generated using ordinary pseudo-random algorithms. Pseudo-random passwords are generated using deterministic algorithms, which means that if an attacker can determine the initial state of the algorithm or identify patterns in the sequence of generated numbers, they can predict the generated passwords. In contrast, high quality random passwords are generated from sources that are very hard to predict - if not impossible with current technology, such as cryptographically secure random numbers, making them more difficult for attackers to predict or guess based on the origin of the password.
+## How each character is chosen
 
-Cryptographically secure random numbers are generated from sources like the operating system's entropy pool, which collects unpredictable data from various hardware and software events to produce high-quality random numbers. AegisPass leverages cryptographically secure random numbers along with the random.org website to generate random passwords, but also supports offline password generation.
+AegisPass calls [Go's crypto/rand.Int](https://pkg.go.dev/crypto/rand#Int)
+with `crypto/rand.Reader` and the alphabet size. The returned index is uniform
+from zero through the last valid index. The generator draws a fresh index for
+each position. Repeated characters and recognizable patterns are possible.
 
-The process of randomness mixing, as employed by AegisPass, is also used by other systems like [Cloudflare LavaRand](https://blog.cloudflare.com/lavarand-in-production-the-nitty-gritty-technical-details/), which combines the chaotic patterns of lava lamps with other sources of randomness, such as cryptographically secure random numbers, to generate true random numbers. This further enhances the security and unpredictability of the generated passwords by incorporating multiple layers of randomness.
+The full alphabet has 82 distinct ASCII characters. It contains 26 lowercase
+letters, 26 uppercase letters, 10 digits and these 20 symbols:
 
-If you want to learn more about random.org, that AegisPass can use with the `--online` flag to achieve a higher degree of randomness, you can check their [website](https://www.random.org/) and decide for yourself if you will utilize it or not.
+```text
+!@#$%&*-_)(+={}[]<>?
+```
 
+Numeric mode uses just the 10 digits, including zero in the first position.
 
-## Why should I trust Aegis?
+### Sites with composition rules
 
-Short answer: You probably shouldn't trust AegisPass, and that's okay.
+For `--standard`, AegisPass samples a complete password from the full alphabet.
+It checks for an uppercase letter, a digit and a symbol. If any category is
+missing, it clears the candidate and samples a fresh one. Every allowed string
+has the same chance of being accepted because every original candidate has
+the same probability. This is called rejection sampling.
 
-Trust is gained, so you can take a look at AegisPass's source code and see that it does not use anything out of the standard library and random.org, in the principle of no-trust. random.org is only contacted when you pass the `--online` flag.
+The default mode already samples the entire alphabet uniformly. Use
+`--standard` when a site requires that particular combination of characters.
 
-- **Open Source:** AegisPass v2.0 and upwards is open source under the [Apache License v2](https://www.apache.org/licenses/LICENSE-2.0), so you can use it for free and modify it as you wish, as long as you follow the license terms.
+## Interpreting the entropy estimate
 
-- **Randomness Mixing**: AegisPass uses a technique called Random Mixing to generate passwords, that is a combination of events that current knowledge deems random, something like that is used by [Cloudflare's LavaRand](https://blog.cloudflare.com/randomness-101-lavarand-in-production).
+For equally likely passwords, the estimate is the base-2 logarithm of the
+number of allowed strings. With length L and alphabet size N, the unrestricted
+space is N raised to the power L. In standard mode, AegisPass uses
+inclusion-exclusion to subtract strings missing one or more required categories,
+counting overlapping exclusions only once.
 
-- **No trust:** AegisPass does not use anything out of the standard library in the principle of no-trust and it works fully offline unless you opt in to random.org with the `--online` flag.
+| Mode | Length | Theoretical bits per password |
+| --- | ---: | ---: |
+| Full alphabet | 15 | 95.36 |
+| Full alphabet | 24 | 152.58 |
+| Standard | 24 | 152.51 |
+| Numeric | 24 | 79.73 |
+| Numeric | 6 | 19.93 |
 
-- **Memory hygiene:** Passwords are kept as byte slices instead of Go strings and overwritten with zeros right after they are printed, so they don't linger in memory.
+These figures describe the search space assuming independent uniform draws.
+They cannot measure the actual quality of the operating system's random state,
+predict a cracking time or account for a service truncating the password.
+The estimate applies to each password separately, even in a batch.
 
-- **Cryptographically secure:** AegisPass uses cryptographically secure random numbers to generate passwords, so the OS entropy is used to generate the passwords.
+## Failures and memory
 
-## How AegisPass works?
+If generation fails, AegisPass does not fall back to a clock, an ordinary
+pseudorandom generator or a network source. A failed write stops the batch.
+The [CLI guide](usage.md) explains how to handle partial output.
 
-You can take a deeper look at the source code and see for yourself, but the basics are here:
+The CLI processes one password at a time. It writes a mutable byte buffer
+directly to stdout and overwrites that buffer when the write returns, including
+on a reported write error. It also clears rejected candidates and partially
+generated buffers on returned random-source errors.
 
-1. **Shuffling the characters:** AegisPass shuffles the set of 82 characters (digits, lowercase letters, uppercase letters and special characters), or only the 10 digits with `--numeric`, using cryptographically secure random numbers from Go standard library. Cryptographically secure random numbers are generated from a non-deterministic source, such as the operating system's entropy pool.
+This limits the lifetime of the buffers under the program's control. The Go
+runtime, operating system, terminal, clipboard manager or receiving process
+can retain other copies. Abrupt process termination can prevent cleanup.
 
-    1. **OS entropy pool:**  collects unpredictable data from various hardware events (e.g., keyboard presses, mouse movements) and software events (e.g., disk activity, network traffic) to produce high-quality random numbers. This ensures that the shuffled characters are as random as possible.
+## What the project checks
 
-2. **Picking the characters**: The characters are picked from the shuffled set of characters to generate the password. There are ways for this to happen:
+`make check-offline` inspects transitive imports for the program and tests.
+It rejects third-party packages and the Go networking packages `net`,
+`net/*` and `crypto/tls`. This is a regression check on imports. It cannot
+enforce an operating-system network policy or authenticate a downloaded binary.
 
-    1. **Default (offline)**: Aegis uses the OS entropy pool again to pick each character from the shuffled set, then shuffles the finished password with the Fisher-Yates algorithm.
-
-    2. **Standard mode**: Aegis picks one upper case letter, one special character and one digit from their own shuffled sets, fills the rest of the password from the shuffled set of characters like the default mode, then shuffles the finished password so the required characters can end up anywhere.
-
-    3. **Online mode (Random.org web service)**: Aegis uses random.org to generate random numbers to pick the characters in a already shuffled set of characters, then shuffles the finished password. Random.org is a random number service that generates randomness from atmospheric noise. This is another step to ensure that the password is as random as possible.
-
-    > Note: Random.org is a third-party service so we can't guarantee that it's secure, but with only the numbers generated by random.org, it's impossible to generate the password with current computing power. The numbers are used to pick the characters from the shuffled set of characters.
-
-3. **Wiping from memory**: The password is built as a byte slice instead of a Go string (strings can't be changed, so every copy of one would stay in memory until it's reused). It is written straight to the terminal and then overwritten with zeros, along with the shuffled character sets and the random.org numbers that could rebuild it. Go can still leave copies out of reach, so this reduces exposure rather than guaranteeing none is left.
-
-
-## Is AegisPass secure?
-
-AegisPass tries to generate password with a technique called Random Mixing, that is a combination of events that current knowledge deems random. **However, we can't guarantee that in the future the passwords generated by AegisPass will be secure, but we can guarantee that the passwords generated by AegisPass are as random as possible with the current knowledge.**
+Tests cover the alphabet, mode constraints, resampling, entropy calculations,
+failed reads, output errors and invalid arguments. The tests use local data.
+The physical quality of the OS entropy source is outside their scope.

@@ -78,7 +78,7 @@ Enter
 Show
 
 
-Type "aegis 15"
+Type "aegis"
 Sleep 500ms
 Enter
 
@@ -90,7 +90,7 @@ Enter
 Show
 
 
-Type "aegis --standard 13"
+Type "aegis --standard 24"
 Sleep 500ms
 Enter
 
@@ -99,7 +99,7 @@ Hide
 Type "clear"
 Enter
 Show
-Type "aegis --online 10"
+Type "aegis --entropy 24"
 Sleep 500ms
 Enter
 
@@ -108,7 +108,7 @@ Hide
 Type "clear"
 Enter
 Show
-Type "aegis --numeric 8"
+Type "aegis --numeric 24"
 Sleep 500ms
 Enter
 Sleep 2s
@@ -118,7 +118,7 @@ Hide
 Type "clear"
 Enter
 Show
-Type "aegis --bulk 2 18 "
+Type "aegis --bulk 2 24"
 Sleep 500ms
 Enter
 Sleep 2s
